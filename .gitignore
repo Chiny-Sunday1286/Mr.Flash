@@ -1,0 +1,6 @@
+Resources/Info.plist
+.theos/
+packages/
+.DS_Store
+Payload
+TrollLEDs*.tipa
