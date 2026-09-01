@@ -1,11 +1,11 @@
-Package: com.ps.trollleds
-Name: TrollLEDs
+Package: com.la.ledflash
+Name: LED Flash
 Version: 1.13.0
 Depends: firmware (>= 10.0), firmware (>= 12.2) | ${LIBSWIFT}, gsc.camera-flash
 Architecture: iphoneos-arm
-Description: Controls flashlight LEDs with eases.
-Maintainer: PoomSmart
-Author: PoomSmart
+Description: LED Flash — our build of TrollLEDs. Controls flashlight LEDs with ease.
+Maintainer: la
+Author: la
 Section: Utilities
 Depiction: https://poomsmart.github.io/repo/depictions/trollleds.html
 SileoDepiction: https://poomsmart.github.io/repo/sileodepictions/trollleds.json
