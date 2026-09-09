@@ -9,10 +9,12 @@
 /* Begin PBXBuildFile section */
 		0A7DEDA40FAACF01DF183E9B /* TLDeviceManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 95F493C2594729A547A6929D /* TLDeviceManager.m */; };
 		2E0E442DA346779D024F7076 /* TLAppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = AE446ED81F3AA5A850861D75 /* TLAppDelegate.m */; };
+		377DEAE544C551F6F50A57E9 /* AppIcon60x60@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = C058090C5EC006C2D384956E /* AppIcon60x60@2x.png */; };
 		4149053006F34591EC7DF39C /* TLLEDReader.m in Sources */ = {isa = PBXBuildFile; fileRef = 9FC7C27AA1968404030D35FF /* TLLEDReader.m */; };
 		4793C1BD52870014F85E4BEF /* TLRootViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 4FA5CDB13324316C0007C1D0 /* TLRootViewController.m */; };
 		7B3E895930F03B5E9616294D /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 98B8B1F403C3D3854DED1F38 /* main.m */; };
 		A2C285756BA11ADAC0241F78 /* TLFlashCapability.m in Sources */ = {isa = PBXBuildFile; fileRef = E33DBF73D47693C8CBB1A06C /* TLFlashCapability.m */; };
+		A3CAE8D6D54252A53A4E5CD5 /* AppIcon76x76@2x~ipad.png in Resources */ = {isa = PBXBuildFile; fileRef = 7D022A9A50F281F743434BD9 /* AppIcon76x76@2x~ipad.png */; };
 		B9F733EAF5DB160E329C9538 /* TLSceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 12066C857A6626763D95D0A0 /* TLSceneDelegate.m */; };
 		D2463AB25C033A7FAB9A912E /* ShortcutsProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0DBC4868015152082A124E /* ShortcutsProvider.swift */; };
 		E57FA0E03AF5F41BE98A9021 /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCABC28090F55672C0F0EF37 /* Intents.swift */; };
@@ -22,13 +24,16 @@
 		12066C857A6626763D95D0A0 /* TLSceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TLSceneDelegate.m; sourceTree = "<group>"; };
 		1D29B1B449106B8CD4F07299 /* LEDFlash.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LEDFlash.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4FA5CDB13324316C0007C1D0 /* TLRootViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TLRootViewController.m; sourceTree = "<group>"; };
+		7D022A9A50F281F743434BD9 /* AppIcon76x76@2x~ipad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon76x76@2x~ipad.png"; sourceTree = "<group>"; };
 		95F493C2594729A547A6929D /* TLDeviceManager.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TLDeviceManager.m; sourceTree = "<group>"; };
 		98B8B1F403C3D3854DED1F38 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		9FC7C27AA1968404030D35FF /* TLLEDReader.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TLLEDReader.m; sourceTree = "<group>"; };
 		AE446ED81F3AA5A850861D75 /* TLAppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TLAppDelegate.m; sourceTree = "<group>"; };
 		BB0DBC4868015152082A124E /* ShortcutsProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutsProvider.swift; sourceTree = "<group>"; };
+		C058090C5EC006C2D384956E /* AppIcon60x60@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon60x60@2x.png"; sourceTree = "<group>"; };
 		E33DBF73D47693C8CBB1A06C /* TLFlashCapability.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TLFlashCapability.m; sourceTree = "<group>"; };
 		FCABC28090F55672C0F0EF37 /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
+		FDEC788D6EAE618B2FA1717C /* PkgInfo */ = {isa = PBXFileReference; path = PkgInfo; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -44,8 +49,19 @@
 				9FC7C27AA1968404030D35FF /* TLLEDReader.m */,
 				4FA5CDB13324316C0007C1D0 /* TLRootViewController.m */,
 				12066C857A6626763D95D0A0 /* TLSceneDelegate.m */,
+				621B11FE6269DFD8A80F4ACF /* Resources */,
 				A79F828E04F6E986E24FE8FE /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		621B11FE6269DFD8A80F4ACF /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				C058090C5EC006C2D384956E /* AppIcon60x60@2x.png */,
+				7D022A9A50F281F743434BD9 /* AppIcon76x76@2x~ipad.png */,
+				FDEC788D6EAE618B2FA1717C /* PkgInfo */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		A79F828E04F6E986E24FE8FE /* Products */ = {
@@ -64,6 +80,7 @@
 			buildConfigurationList = 76DC053FDCE556E4B8A5ECBC /* Build configuration list for PBXNativeTarget "LEDFlash" */;
 			buildPhases = (
 				0039DD5BCF8D80BF0B03C5A2 /* Sources */,
+				DD77BCE384FB6D84B437880D /* Resources */,
 			);
 			buildRules = (
 			);
@@ -108,6 +125,18 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		DD77BCE384FB6D84B437880D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				377DEAE544C551F6F50A57E9 /* AppIcon60x60@2x.png in Resources */,
+				A3CAE8D6D54252A53A4E5CD5 /* AppIcon76x76@2x~ipad.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		0039DD5BCF8D80BF0B03C5A2 /* Sources */ = {

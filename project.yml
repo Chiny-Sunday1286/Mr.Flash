@@ -18,9 +18,8 @@ targets:
       - TLSceneDelegate.m
       - Intents.swift
       - ShortcutsProvider.swift
-      - [path: Resources, excludes: ["Info.plist", "Info.plist.in", "Metadata.appintents", "*.png"]]
-      - [path: Resources/AppIcon60x60@2x.png, buildPhase: resources]
-      - [path: Resources/AppIcon76x76@2x~ipad.png, buildPhase: resources]
+      - path: Resources
+        excludes: ["Info.plist", "Info.plist.in", "Metadata.appintents"]
     settings:
       base:
         PRODUCT_NAME: LEDFlash
