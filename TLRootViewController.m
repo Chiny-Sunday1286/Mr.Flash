@@ -42,6 +42,16 @@
 @property(nonatomic, strong) NSMutableArray<NSLayoutConstraint *> *ledCountConstraints;
 @property(nonatomic, strong) UILabel *ledCountLabel;
 @property(nonatomic, strong) NSMutableArray<NSLayoutConstraint *> *ledCountLabelConstraints;
+
+// Modern grayscale skin: elevated cards + thin display type
+@property(nonatomic, strong) UIView *topCard;
+@property(nonatomic, strong) UIView *sliderCard;
+@property(nonatomic, strong) UIView *bottomCard;
+@property(nonatomic, strong) UILabel *titleLabel;
+@property(nonatomic, strong) UILabel *subtitleLabel;
+@property(nonatomic, strong) NSMutableArray<NSLayoutConstraint *> *topCardConstraints;
+@property(nonatomic, strong) NSMutableArray<NSLayoutConstraint *> *sliderCardConstraints;
+@property(nonatomic, strong) NSMutableArray<NSLayoutConstraint *> *bottomCardConstraints;
 @end
 
 @implementation TLRootViewController
@@ -452,18 +462,19 @@
 }
 
 - (UIColor *)color:(int)index {
+    // Grayscale ramp: luminance carries meaning now, not hue.
     if ([_deviceManager isSegmentedLEDs]) {
         switch (index) {
             case 1:
-                return [UIColor systemYellowColor];
+                return [UIColor colorWithWhite:0.72 alpha:1.0];
             case 2:
-                return [UIColor systemOrangeColor];
+                return [UIColor colorWithWhite:0.5 alpha:1.0];
             default:
-                return [UIColor whiteColor];
+                return [UIColor colorWithWhite:0.92 alpha:1.0];
         }
     }
     BOOL isWarm = [_deviceManager isLegacyLEDs] ? index == 1 : (index == 2 || index == 3);
-    return isWarm ? [UIColor systemOrangeColor] : [UIColor whiteColor];
+    return isWarm ? [UIColor colorWithWhite:0.6 alpha:1.0] : [UIColor colorWithWhite:0.92 alpha:1.0];
 }
 
 - (NSString *)switchLabel {
@@ -475,46 +486,85 @@
     UITableView *tableView = (UITableView *)self.view;
     tableView.scrollEnabled = NO;
     tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
-    tableView.backgroundColor = [UIColor blackColor];
+    tableView.backgroundColor = [UIColor colorWithWhite:0.07 alpha:1.0];
+}
+
+#pragma mark - Design System (modern grayscale)
+
+/** Elevated translucent card with continuous-curve corners, per the reference layout. */
+- (UIView *)makeCard {
+    UIView *card = [[UIView alloc] init];
+    card.translatesAutoresizingMaskIntoConstraints = NO;
+    card.backgroundColor = [UIColor colorWithWhite:1.0 alpha:0.055];
+    card.layer.cornerRadius = 28.0;
+    card.layer.cornerCurve = kCACornerCurveContinuous;
+    card.layer.borderWidth = 1.0;
+    card.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.08].CGColor;
+    return card;
+}
+
+/** Small uppercase tracked caption, like the reference's section labels. */
+- (UILabel *)makeCaption:(NSString *)text {
+    UILabel *caption = [[UILabel alloc] init];
+    caption.translatesAutoresizingMaskIntoConstraints = NO;
+    NSDictionary *attrs = @{
+        NSKernAttributeName : @(0.8),
+    };
+    caption.attributedText = [[NSAttributedString alloc] initWithString:[text uppercaseString] attributes:attrs];
+    caption.font = [UIFont systemFontOfSize:11 weight:UIFontWeightSemibold];
+    caption.textColor = [UIColor colorWithWhite:0.45 alpha:1.0];
+    return caption;
 }
 
 - (void)configureLockSwitch {
-    _lockSwitchConstraints = [[NSMutableArray alloc] init];
-    _lockSwitchLabelConstraints = [[NSMutableArray alloc] init];
+    _topCardConstraints = [NSMutableArray new];
+    _lockSwitchConstraints = [NSMutableArray new];
+    _lockSwitchLabelConstraints = [NSMutableArray new];
+
+    _topCard = [self makeCard];
+    [self.view addSubview:_topCard];
+
+    _titleLabel = [[UILabel alloc] init];
+    _titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    _titleLabel.text = @"LED Flash";
+    _titleLabel.font = [UIFont systemFontOfSize:34 weight:UIFontWeightThin];
+    _titleLabel.textColor = [UIColor colorWithWhite:0.95 alpha:1.0];
+    [_topCard addSubview:_titleLabel];
+
+    _subtitleLabel = [self makeCaption:@"Manual Torch Control"];
+    [_topCard addSubview:_subtitleLabel];
 
     _lockSwitch = [[UISwitch alloc] init];
     _lockSwitch.translatesAutoresizingMaskIntoConstraints = NO;
-    _lockSwitch.on = locked = YES;
     [_lockSwitch addTarget:self action:@selector(lockStateChanged:) forControlEvents:UIControlEventValueChanged];
+    _lockSwitch.onTintColor = [UIColor colorWithWhite:0.85 alpha:1.0];
+    [_topCard addSubview:_lockSwitch];
 
-    // Accessibility support
-    _lockSwitch.isAccessibilityElement = YES;
-    _lockSwitch.accessibilityLabel = @"LED Control Lock";
-    _lockSwitch.accessibilityHint =
-        @"When on, only TrollLEDs can control the LEDs. When off, other apps can use the flashlight.";
-    _lockSwitch.accessibilityIdentifier = @"ledControlLockSwitch";
-
-    [self.view addSubview:_lockSwitch];
+    // Apply the restored lock state (restoreState runs before this method)
+    _lockSwitch.isOn = locked;
+    _lockSwitch.accessibilityValue = locked ? @"On" : @"Off";
 
     _lockSwitchLabel = [[UILabel alloc] init];
     _lockSwitchLabel.translatesAutoresizingMaskIntoConstraints = NO;
     _lockSwitchLabel.text = [self switchLabel];
-    _lockSwitchLabel.textColor = [UIColor systemGrayColor];
-    _lockSwitchLabel.textAlignment = NSTextAlignmentCenter;
+    _lockSwitchLabel.textAlignment = NSTextAlignmentLeft;
     _lockSwitchLabel.numberOfLines = 2;
-    _lockSwitchLabel.font = [UIFont systemFontOfSize:14];
+    _lockSwitchLabel.font = [UIFont systemFontOfSize:12 weight:UIFontWeightRegular];
+    _lockSwitchLabel.textColor = [UIColor colorWithWhite:0.45 alpha:1.0];
+    [_topCard addSubview:_lockSwitchLabel];
 
-    // Accessibility support
-    _lockSwitchLabel.isAccessibilityElement = NO; // Label is descriptive, switch is interactive
-
-    [self.view addSubview:_lockSwitchLabel];
+    _lockSwitch.accessibilityIdentifier = kTLAccessibilityLockSwitch;
 }
 
 - (void)configureLEDCount {
     _ledCountConstraints = [[NSMutableArray alloc] init];
     _ledCountLabelConstraints = [[NSMutableArray alloc] init];
+    _bottomCardConstraints = [NSMutableArray new];
 
-    _ledCount = [[UISegmentedControl alloc] initWithItems:@[ @"Dual", @"Quad" ]];
+    _bottomCard = [self makeCard];
+    [self.view addSubview:_bottomCard];
+
+    _ledCount = [[UISegmentedControl alloc] initWithItems:@["Dual", @"Quad"]];
     _ledCount.translatesAutoresizingMaskIntoConstraints = NO;
     _ledCount.selectedSegmentIndex = [self isQuadLEDs] ? 1 : 0;
     [_ledCount addTarget:self action:@selector(ledCountChanged:) forControlEvents:UIControlEventValueChanged];
@@ -526,19 +576,12 @@
         @"Select Dual for devices with two physical LEDs or Quad for devices with four physical LEDs";
     _ledCount.accessibilityIdentifier = @"ledCountSegmentedControl";
 
-    [self.view addSubview:_ledCount];
+    [_bottomCard addSubview:_ledCount];
 
-    _ledCountLabel = [[UILabel alloc] init];
-    _ledCountLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    _ledCountLabel.text = @"Physical LED Count";
-    _ledCountLabel.textColor = [UIColor systemGrayColor];
-    _ledCountLabel.textAlignment = NSTextAlignmentCenter;
-    _ledCountLabel.font = [UIFont systemFontOfSize:14];
-
-    // Accessibility support
+    _ledCountLabel = [self makeCaption:@"Physical LED Count"];
     _ledCountLabel.isAccessibilityElement = NO; // Label is descriptive, control is interactive
 
-    [self.view addSubview:_ledCountLabel];
+    [_bottomCard addSubview:_ledCountLabel];
 }
 
 /**
@@ -604,6 +647,11 @@
     _sliderValueLabels = [[NSMutableArray alloc] init];
     _sliderValueLabelConstraints = [[NSMutableArray alloc] init];
 
+    // The sliders live on their own elevated card, added first so everything else draws on top.
+    _sliderCard = [self makeCard];
+    [self.view addSubview:_sliderCard];
+    _sliderCardConstraints = [NSMutableArray new];
+
     for (NSInteger i = 0; i < sliderCount; i++) {
         UIColor *color = [self color:i];
 
@@ -628,10 +676,10 @@
 
         UILabel *label = [[UILabel alloc] init];
         label.translatesAutoresizingMaskIntoConstraints = NO;
-        label.text = [self labelText:i];
-        label.textColor = color;
+        label.text = [[self labelText:i] uppercaseString];
+        label.textColor = [UIColor colorWithWhite:0.62 alpha:1.0];
         label.textAlignment = NSTextAlignmentCenter;
-        label.font = [UIFont systemFontOfSize:14];
+        label.font = [UIFont systemFontOfSize:11 weight:UIFontWeightSemibold];
         label.adjustsFontSizeToFitWidth = YES;
         label.minimumScaleFactor = 0.75;
         label.tag = i;
@@ -655,9 +703,9 @@
         UILabel *valueLabel = [[UILabel alloc] init];
         valueLabel.translatesAutoresizingMaskIntoConstraints = NO;
         valueLabel.text = @"0";
-        valueLabel.textColor = color;
+        valueLabel.textColor = [UIColor colorWithWhite:0.95 alpha:1.0];
         valueLabel.textAlignment = NSTextAlignmentCenter;
-        valueLabel.font = [UIFont monospacedDigitSystemFontOfSize:17 weight:UIFontWeightMedium];
+        valueLabel.font = [UIFont monospacedDigitSystemFontOfSize:34 weight:UIFontWeightThin];
         valueLabel.tag = i;
 
         // Accessibility support
@@ -748,6 +796,8 @@
     if (showsLEDCount) {
         [self setupLEDCountConstraints];
     }
+    if (_sliderCard)
+        [self setupSliderCardConstraints:showsLEDCount];
     [self setupSliderConstraints:!showsLEDCount];
 
     constraintsCreated = YES;
@@ -763,12 +813,18 @@
     [NSLayoutConstraint deactivateConstraints:_sliderValueLabelConstraints];
     [NSLayoutConstraint deactivateConstraints:_lockSwitchConstraints];
     [NSLayoutConstraint deactivateConstraints:_lockSwitchLabelConstraints];
+    [NSLayoutConstraint deactivateConstraints:_topCardConstraints];
+    [NSLayoutConstraint deactivateConstraints:_sliderCardConstraints];
+    [NSLayoutConstraint deactivateConstraints:_bottomCardConstraints];
 
     [_sliderConstraints removeAllObjects];
     [_sliderLabelConstraints removeAllObjects];
     [_sliderValueLabelConstraints removeAllObjects];
     [_lockSwitchConstraints removeAllObjects];
     [_lockSwitchLabelConstraints removeAllObjects];
+    [_topCardConstraints removeAllObjects];
+    [_sliderCardConstraints removeAllObjects];
+    [_bottomCardConstraints removeAllObjects];
 
     if (!isLegacyLEDs) {
         [NSLayoutConstraint deactivateConstraints:_ledCountConstraints];
@@ -782,22 +838,41 @@
  * Sets up constraints for the lock switch and its label.
  */
 - (void)setupLockSwitchConstraints {
-    NSLayoutConstraint *lockSwitchCenterX = [_lockSwitch.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor];
-    NSLayoutConstraint *lockSwitchTop = [_lockSwitch.topAnchor constraintEqualToAnchor:self.view.topAnchor
-                                                                              constant:kTLEdgeInset];
+    NSLayoutConstraint *cardLeading =
+        [_topCard.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:16.0];
+    NSLayoutConstraint *cardTrailing =
+        [_topCard.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor constant:-16.0];
+    NSLayoutConstraint *cardTop =
+        [_topCard.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor constant:12.0];
 
-    [_lockSwitchConstraints addObjectsFromArray:@[ lockSwitchCenterX, lockSwitchTop ]];
+    [_topCardConstraints addObjectsFromArray:@[ cardLeading, cardTrailing, cardTop ]];
+    [NSLayoutConstraint activateConstraints:_topCardConstraints];
+
+    NSLayoutConstraint *titleLeading = [_titleLabel.leadingAnchor constraintEqualToAnchor:_topCard.leadingAnchor
+                                                                                 constant:20.0];
+    NSLayoutConstraint *titleTop = [_titleLabel.topAnchor constraintEqualToAnchor:_topCard.topAnchor constant:16.0];
+    NSLayoutConstraint *subtitleLeading = [_subtitleLabel.leadingAnchor constraintEqualToAnchor:_topCard.leadingAnchor
+                                                                                       constant:20.0];
+    NSLayoutConstraint *subtitleTop = [_subtitleLabel.topAnchor constraintEqualToAnchor:_titleLabel.bottomAnchor
+                                                                              constant:2.0];
+    NSLayoutConstraint *switchTrailing = [_lockSwitch.trailingAnchor constraintEqualToAnchor:_topCard.trailingAnchor
+                                                                                   constant:-20.0];
+    NSLayoutConstraint *switchCenterY = [_lockSwitch.centerYAnchor constraintEqualToAnchor:_titleLabel.centerYAnchor];
+
+    [_lockSwitchConstraints addObjectsFromArray:@[ titleLeading, titleTop, subtitleLeading, subtitleTop, switchTrailing,
+                                                   switchCenterY ]];
     [NSLayoutConstraint activateConstraints:_lockSwitchConstraints];
 
-    NSLayoutConstraint *lockSwitchLabelCenterX =
-        [_lockSwitchLabel.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor];
-    NSLayoutConstraint *lockSwitchLabelTop =
-        [_lockSwitchLabel.topAnchor constraintEqualToAnchor:_lockSwitch.bottomAnchor constant:kTLLayoutSpacing];
-    NSLayoutConstraint *lockSwitchLabelWidth =
-        [_lockSwitchLabel.widthAnchor constraintEqualToAnchor:self.view.widthAnchor multiplier:0.9];
+    NSLayoutConstraint *labelLeading = [_lockSwitchLabel.leadingAnchor constraintEqualToAnchor:_topCard.leadingAnchor
+                                                                                     constant:20.0];
+    NSLayoutConstraint *labelTrailing = [_lockSwitchLabel.trailingAnchor constraintEqualToAnchor:_topCard.trailingAnchor
+                                                                                       constant:-20.0];
+    NSLayoutConstraint *labelTop =
+        [_lockSwitchLabel.topAnchor constraintEqualToAnchor:_subtitleLabel.bottomAnchor constant:10.0];
+    NSLayoutConstraint *cardBottom =
+        [_topCard.bottomAnchor constraintEqualToAnchor:_lockSwitchLabel.bottomAnchor constant:16.0];
 
-    [_lockSwitchLabelConstraints
-        addObjectsFromArray:@[ lockSwitchLabelCenterX, lockSwitchLabelTop, lockSwitchLabelWidth ]];
+    [_lockSwitchLabelConstraints addObjectsFromArray:@[ labelLeading, labelTrailing, labelTop, cardBottom ]];
     [NSLayoutConstraint activateConstraints:_lockSwitchLabelConstraints];
 }
 
@@ -805,45 +880,85 @@
  * Sets up constraints for the LED count segmented control and its label.
  */
 - (void)setupLEDCountConstraints {
-    NSLayoutConstraint *ledCountCenterX = [_ledCount.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor];
-    NSLayoutConstraint *ledCountBottom;
-    if (@available(iOS 11.0, *)) {
-        ledCountBottom = [_ledCount.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor
-                                                                constant:-kTLEdgeInset];
+    NSLayoutConstraint *cardLeading =
+        [_bottomCard.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:16.0];
+    NSLayoutConstraint *cardTrailing =
+        [_bottomCard.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor constant:-16.0];
+    NSLayoutConstraint *cardBottom =
+        [_bottomCard.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor constant:-12.0];
+
+    [_bottomCardConstraints addObjectsFromArray:@[ cardLeading, cardTrailing, cardBottom ]];
+    [NSLayoutConstraint activateConstraints:_bottomCardConstraints];
+
+    NSLayoutConstraint *labelCenterX = [_ledCountLabel.centerXAnchor constraintEqualToAnchor:_bottomCard.centerXAnchor];
+    NSLayoutConstraint *labelTop = [_ledCountLabel.topAnchor constraintEqualToAnchor:_bottomCard.topAnchor constant:16.0];
+
+    [_ledCountLabelConstraints addObjectsFromArray:@[ labelCenterX, labelTop ]];
+    [NSLayoutConstraint activateConstraints:_ledCountLabelConstraints];
+
+    NSLayoutConstraint *countCenterX = [_ledCount.centerXAnchor constraintEqualToAnchor:_bottomCard.centerXAnchor];
+    NSLayoutConstraint *countTop = [_ledCount.topAnchor constraintEqualToAnchor:_ledCountLabel.bottomAnchor
+                                                                      constant:10.0];
+    NSLayoutConstraint *countWidth = [_ledCount.widthAnchor constraintEqualToConstant:200.0];
+    NSLayoutConstraint *countBottom = [_bottomCard.bottomAnchor constraintEqualToAnchor:_ledCount.bottomAnchor
+                                                                             constant:16.0];
+
+    [_ledCountConstraints addObjectsFromArray:@[ countCenterX, countTop, countWidth, countBottom ]];
+    [NSLayoutConstraint activateConstraints:_ledCountConstraints];
+}
+
+/**
+ * Pins the sliders' card between the header card and the footer card. The sliders
+ * themselves keep their absolute layout; the card is sized from the same chrome
+ * metrics so the tracks always sit inside it.
+ */
+- (void)setupSliderCardConstraints:(BOOL)showsLEDCount {
+    NSLayoutConstraint *cardLeading =
+        [_sliderCard.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor constant:16.0];
+    NSLayoutConstraint *cardTrailing =
+        [_sliderCard.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor constant:-16.0];
+    NSLayoutConstraint *cardTop = [_sliderCard.topAnchor constraintEqualToAnchor:_topCard.bottomAnchor constant:12.0];
+
+    NSMutableArray *constraints = [NSMutableArray arrayWithArray:@[ cardLeading, cardTrailing, cardTop ]];
+    if (showsLEDCount && _bottomCard) {
+        [constraints addObject:[_sliderCard.bottomAnchor constraintEqualToAnchor:_bottomCard.topAnchor
+                                                                      constant:-12.0]];
     } else {
-        ledCountBottom = [_ledCount.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor constant:-kTLEdgeInset];
+        [constraints addObject:[_sliderCard.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor
+                                                                      constant:-12.0]];
     }
 
-    [_ledCountConstraints addObjectsFromArray:@[ ledCountCenterX, ledCountBottom ]];
-    [NSLayoutConstraint activateConstraints:_ledCountConstraints];
-
-    NSLayoutConstraint *ledCountLabelCenterX =
-        [_ledCountLabel.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor];
-    NSLayoutConstraint *ledCountLabelBottom = [_ledCountLabel.bottomAnchor constraintEqualToAnchor:_ledCount.topAnchor
-                                                                                          constant:-kTLLayoutSpacing];
-
-    [_ledCountLabelConstraints addObjectsFromArray:@[ ledCountLabelCenterX, ledCountLabelBottom ]];
-    [NSLayoutConstraint activateConstraints:_ledCountLabelConstraints];
+    [_sliderCardConstraints addObjectsFromArray:constraints];
+    [NSLayoutConstraint activateConstraints:_sliderCardConstraints];
 }
 
-/** Height occupied by the lock switch and its label at the top of the screen. */
+/** Height occupied by the header card (title, switch, status text) at the top of the screen. */
 - (CGFloat)topChromeHeight {
-    CGFloat switchHeight = _lockSwitch.intrinsicContentSize.height;
+    CGFloat safeTop = 0;
+    if (@available(iOS 11.0, *))
+        safeTop = self.view.safeAreaInsets.top;
+
+    CGFloat titleLine = ceil(_titleLabel.font.lineHeight);
+    CGFloat subtitleLine = ceil(_subtitleLabel.font.lineHeight);
     CGFloat labelHeight = ceil(_lockSwitchLabel.font.lineHeight) * _lockSwitchLabel.numberOfLines;
-    return kTLEdgeInset + switchHeight + kTLLayoutSpacing + labelHeight;
+
+    // Card interior: 16pt padding + title + 2 + subtitle + 10 + status text + 16, plus 12pt gaps.
+    CGFloat cardHeight = 16.0 + titleLine + 2.0 + subtitleLine + 10.0 + labelHeight + 16.0;
+    return safeTop + 12.0 + cardHeight + 12.0;
 }
 
-/** Height occupied by the bottom edge, plus the LED-count control on quad-LED devices. */
+/** Height occupied by the footer card (LED-count control), or plain bottom margin on legacy devices. */
 - (CGFloat)bottomChromeHeight:(BOOL)isLegacyLEDs {
     CGFloat bottomSafe = 0;
     if (@available(iOS 11.0, *))
         bottomSafe = self.view.safeAreaInsets.bottom;
 
-    CGFloat height = bottomSafe + kTLEdgeInset;
-    if (!isLegacyLEDs && _ledCount) {
-        height += _ledCount.intrinsicContentSize.height + kTLLayoutSpacing + ceil(_ledCountLabel.font.lineHeight);
-    }
-    return height;
+    if (isLegacyLEDs || !_ledCount)
+        return bottomSafe + 24.0;
+
+    CGFloat cardHeight =
+        16.0 + ceil(_ledCountLabel.font.lineHeight) + 10.0 + _ledCount.intrinsicContentSize.height + 16.0;
+    return bottomSafe + 12.0 + cardHeight + 12.0;
 }
 
 /**
