@@ -1,6 +1,6 @@
 # Mr. Flash (LED Flash)
 
- **Mr. Flash** is our build of **[TrollLEDs](https://github.com/PoomSmart/TrollLEDs)** by [PoomSmart](https://github.com/PoomSmart) — all credit for the original app and its private-API flash control goes upstream (see [Credits](#credits)).
+Mr. Flash is our build of [TrollLEDs](https://github.com/PoomSmart/TrollLEDs) by [PoomSmart](https://github.com/PoomSmart) — all credit for the original app and its private-API flash control goes upstream (see [Credits](#credits)).
 
  A TrollStore application to control individual flashlight LEDs for iOS devices.
 
@@ -103,7 +103,9 @@ Build `.tipa` (sandboxed and unsandboxed) and `.deb` (rootful and rootless) with
 
 ## Credits
 
-- **[PoomSmart](https://github.com/PoomSmart)** (Thatchapon Unprasert) — author of [TrollLEDs](https://github.com/PoomSmart/TrollLEDs), the upstream app this repo is built from. All original code and design are theirs; this project is a fork/rebrand (MIT-licensed, upstream copyright preserved in [LICENSE](LICENSE)).
-- **[erjanmx](https://github.com/erjanmx)** and **[C4ndyF1sh](https://github.com/C4ndyF1sh)** — upstream contributors.
+- [PoomSmart](https://github.com/PoomSmart) (Thatchapon Unprasert) — author of [TrollLEDs](https://github.com/PoomSmart/TrollLEDs), the upstream app this repo is built from. All original code and design are theirs; this project is a fork/rebrand (MIT-licensed, upstream copyright preserved in [LICENSE](LICENSE)).
+- [erjanmx](https://github.com/erjanmx) and [C4ndyF1sh](https://github.com/C4ndyF1sh) — upstream contributors.
 
-Based on TrollLEDs **1.13.0**.
+Based on TrollLEDs 1.13.0.
+
+_(Placeholder: note from upstream author about this usage goes here.)_
